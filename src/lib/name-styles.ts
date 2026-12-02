@@ -1,6 +1,6 @@
 export const NAME_FONTS = {
   default: { label: 'Modern', family: undefined },
-  imperial: { label: 'Imperial', family: "'Cinzel', serif" },
+  imperial: { label: 'Imperial', family: "'Times New Roman MT', 'Times New Roman', Times, serif" },
   classic: { label: 'Classic', family: "'Playfair Display', serif" },
   lora: { label: 'Lora', family: "'Lora', serif" },
   cormorant: { label: 'Cormorant', family: "'Cormorant Garamond', serif" },
