@@ -15,6 +15,7 @@ import { SignUpPage } from './pages/SignUp';
 import Profile from './pages/Profile';
 import ProfileEdit from './pages/ProfileEdit';
 import { AuthProvider } from './hooks/use-auth';
+import { VeteranAwardPopup } from '@/components/VeteranAwardPopup';
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ function App() {
           <TooltipProvider>
             <Router />
             <Toaster />
+            <VeteranAwardPopup />
           </TooltipProvider>
         </QueryClientProvider>
       </AuthProvider>

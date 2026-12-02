@@ -5,7 +5,9 @@ import { supabase, HEAD_ADMIN_RANKS, rankFlags, type Member } from '@/lib/supaba
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
 import { StyledName } from '@/components/StyledName';
-import { VeteranMedal } from '@/components/VeteranMedal';
+import { isVeteran } from '@/lib/veteran';
+import { MedalImage } from '@/components/VeteranMedal';
+import { VeteranMedalInfo } from '@/components/VeteranMedalInfo';
 import { ConnectionActions } from '@/components/ConnectionActions';
 import { ConnectionLists } from '@/components/ConnectionLists';
 
@@ -36,6 +38,7 @@ export default function Profile() {
   const [notFound, setNotFound] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [muted, setMuted] = useState(false);
+  const [medalInfoOpen, setMedalInfoOpen] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
@@ -152,7 +155,16 @@ export default function Profile() {
 
             <div className="flex-1 text-center md:text-left">
               <h1 className="text-3xl md:text-4xl font-serif font-bold text-primary flex items-center gap-3 justify-center md:justify-start flex-wrap">
-                <StyledName name={member.username} font={member.name_font} style={member.name_style} gradientFrom={member.name_gradient_from} gradientTo={member.name_gradient_to} /><VeteranMedal member={member} />
+                <StyledName name={member.username} font={member.name_font} style={member.name_style} gradientFrom={member.name_gradient_from} gradientTo={member.name_gradient_to} />{isVeteran(member) && (
+                  <button
+                    type="button"
+                    onClick={() => setMedalInfoOpen(true)}
+                    title="About the Veteran Medal"
+                    className="shrink-0 transition-transform hover:scale-125"
+                  >
+                    <MedalImage height={32} />
+                  </button>
+                )}
                 {member.is_head_admin && <span title="Head Administrator"><Star className="w-6 h-6 text-secondary fill-secondary" /></span>}
                 {member.is_admin && !member.is_head_admin && <span title="Imperial Administrator"><Crown className="w-5 h-5 text-secondary" /></span>}
                 {member.is_banned && <span className="text-xs font-bold uppercase bg-primary text-secondary px-2 py-1 tracking-wider">Banned</span>}
@@ -220,6 +232,7 @@ export default function Profile() {
         )}
 
         <ConnectionLists userId={member.user_id} isOwnProfile={isOwnProfile} />
+      <VeteranMedalInfo open={medalInfoOpen} onOpenChange={setMedalInfoOpen} ownerName={member.username} />
       </div>
     </div>
   );

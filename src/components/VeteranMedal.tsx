@@ -9,6 +9,31 @@ const MEDAL_WIDTH = 0.465;
 
 const imageSizePx = MEDAL_HEIGHT_PX / IMAGE_SCALE;
 
+export function MedalImage({ height = MEDAL_HEIGHT_PX }: { height?: number }) {
+  const size = height / IMAGE_SCALE;
+  return (
+    <span
+      role="img"
+      aria-label="Veteran medal"
+      className="relative inline-block overflow-hidden"
+      style={{ height, width: size * MEDAL_WIDTH }}
+    >
+      <img
+        src="/Untitled_design_11.png"
+        alt=""
+        draggable={false}
+        className="absolute max-w-none select-none"
+        style={{
+          width: size,
+          height: size,
+          left: -size * MEDAL_LEFT,
+          top: -size * MEDAL_TOP,
+        }}
+      />
+    </span>
+  );
+}
+
 export function VeteranMedal({ member }: { member: VeteranCandidate }) {
   if (!isVeteran(member)) return null;
 
