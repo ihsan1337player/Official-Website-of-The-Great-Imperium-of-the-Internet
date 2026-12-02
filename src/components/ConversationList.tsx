@@ -56,8 +56,10 @@ export function ConversationList({ conversations, meId, selectedId, onSelect, on
                   {conversation.kind === 'group' ? (
                     conversation.name
                   ) : partner ? (
-                    <StyledName name={partner.username} font={partner.name_font} style={partner.name_style} gradientFrom={partner.name_gradient_from} gradientTo={partner.name_gradient_to} />
-                    <VeteranMedal member={partner} />
+                    <>
+                      <StyledName name={partner.username} font={partner.name_font} style={partner.name_style} gradientFrom={partner.name_gradient_from} gradientTo={partner.name_gradient_to} />
+                      <VeteranMedal member={partner} />
+                    </>
                   ) : (
                     'Direct message'
                   )}

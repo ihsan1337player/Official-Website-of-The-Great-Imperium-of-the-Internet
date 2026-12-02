@@ -103,8 +103,10 @@ export function ConversationThread({ conversation, meId, onChanged, onLeft }: Co
         <div className="min-w-0">
           <h3 className="truncate font-serif text-lg font-bold tracking-wider text-primary">
             {conversation.kind === 'direct' && partner ? (
-              <StyledName name={partner.username} font={partner.name_font} style={partner.name_style} gradientFrom={partner.name_gradient_from} gradientTo={partner.name_gradient_to} />
-              <VeteranMedal member={partner} />
+              <>
+                <StyledName name={partner.username} font={partner.name_font} style={partner.name_style} gradientFrom={partner.name_gradient_from} gradientTo={partner.name_gradient_to} />
+                <VeteranMedal member={partner} />
+              </>
             ) : (
               title
             )}
@@ -144,8 +146,10 @@ export function ConversationThread({ conversation, meId, onChanged, onLeft }: Co
                     <div className="flex items-baseline gap-2">
                       <span className="text-sm font-bold text-primary">
                         {author ? (
-                          <StyledName name={author.username} font={author.name_font} style={author.name_style} gradientFrom={author.name_gradient_from} gradientTo={author.name_gradient_to} />
-                          <VeteranMedal member={author} />
+                          <>
+                            <StyledName name={author.username} font={author.name_font} style={author.name_style} gradientFrom={author.name_gradient_from} gradientTo={author.name_gradient_to} />
+                            <VeteranMedal member={author} />
+                          </>
                         ) : (
                           'Member'
                         )}

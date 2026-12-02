@@ -234,9 +234,10 @@ export function MemberChat() {
                     <div className="flex items-baseline gap-2">
                       <span className="text-sm font-bold text-primary">
                         {author ? (
-                          <StyledName name={author.username} font={author.name_font} style={author.name_style} gradientFrom={author.name_gradient_from} gradientTo={author.name_gradient_to} />
-                          <VeteranMedal member={author} />
-                            </>
+                          <>
+                            <StyledName name={author.username} font={author.name_font} style={author.name_style} gradientFrom={author.name_gradient_from} gradientTo={author.name_gradient_to} />
+                            <VeteranMedal member={author} />
+                          </>
                         ) : (
                           'Member'
                         )}
