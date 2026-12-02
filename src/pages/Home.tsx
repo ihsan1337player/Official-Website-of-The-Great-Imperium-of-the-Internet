@@ -1,7 +1,13 @@
 import { Link } from "wouter";
 import { Shield } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
+import { usePresenceHeartbeat, useSiteStats } from "@/lib/site-stats";
 
 export default function Home() {
+  const { user } = useAuth();
+  usePresenceHeartbeat(user?.id);
+  const { stats, error: statsError } = useSiteStats();
+
   return (
     <div className="flex min-h-[calc(100vh-4.5rem)] flex-col">
       {/* Header/Hero */}
@@ -24,6 +30,31 @@ export default function Home() {
           >
             Join Main Hub
           </Link>
+
+          <div className="mt-10 flex items-center justify-center gap-4">
+            {statsError ? (
+              <p className="text-xs font-bold uppercase tracking-[0.25em] text-muted-foreground">
+                Member stats unavailable
+              </p>
+            ) : stats === null ? (
+              <div className="flex items-center gap-8">
+                <div className="h-12 w-28 animate-pulse rounded-md bg-muted" />
+                <div className="h-12 w-28 animate-pulse rounded-md bg-muted" />
+              </div>
+            ) : (
+              <>
+                <div className="min-w-32 rounded-lg border-2 border-secondary bg-primary px-6 py-3 shadow-md">
+                  <p className="text-2xl font-serif font-bold text-secondary">{stats.totalMembers}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary/80">Registered members</p>
+                </div>
+                <div className="relative min-w-32 rounded-lg border-2 border-secondary bg-primary px-6 py-3 shadow-md">
+                  <span className="absolute right-2 top-2 inline-block h-2 w-2 rounded-full bg-green-400" />
+                  <p className="text-2xl font-serif font-bold text-secondary">{stats.onlineMembers}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-secondary/80">Online now</p>
+                </div>
+              </>
+            )}
+          </div>
         </div>
       </section>
 
