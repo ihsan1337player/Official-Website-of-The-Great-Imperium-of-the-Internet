@@ -57,7 +57,7 @@ export default function RankStructure() {
             
             <h2 className="text-2xl font-serif font-bold text-secondary mb-6 border-b-2 border-secondary/20 pb-4 uppercase tracking-wider relative z-10 flex items-center gap-3">
               <span className="w-3 h-3 bg-secondary rotate-45 inline-block shadow-[0_0_8px_rgba(245,197,24,0.8)]"></span>
-              Executive Genere Administrativi
+              Imperial Adeptus Administrativi
             </h2>
             <p className="text-sm text-primary-foreground/90 mb-8 italic relative z-10 bg-black/20 p-3 border-l-2 border-secondary/50">
               These ranks are administrative ranks for running the imperium as a whole, not just one group, and they are ranked higher than every single in group rank.
