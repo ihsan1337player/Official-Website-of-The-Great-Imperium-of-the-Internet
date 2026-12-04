@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 
 const links = [
   { href: '/', label: 'Home' },
+  { href: '/groups', label: 'Groups' },
   { href: '/laws', label: 'Laws' },
   { href: '/announcements', label: 'Announcements' },
   { href: '/rank-structure', label: 'Rank Structure' },

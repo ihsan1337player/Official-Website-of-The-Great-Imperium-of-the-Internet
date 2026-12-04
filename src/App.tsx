@@ -9,6 +9,8 @@ import Announcements from './pages/Announcements';
 import Laws from './pages/Laws';
 import RankStructure from './pages/RankStructure';
 import Hub from './pages/Hub';
+import Groups from './pages/Groups';
+import GroupDetail from './pages/GroupDetail';
 import Chat from './pages/Chat';
 import { SignInPage } from './pages/SignIn';
 import { SignUpPage } from './pages/SignUp';
@@ -26,6 +28,8 @@ function Router() {
       <main className="flex-grow">
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/groups" component={Groups} />
+          <Route path="/groups/:id" component={GroupDetail} />
           <Route path="/announcements" component={Announcements} />
           <Route path="/laws" component={Laws} />
           <Route path="/rank-structure" component={RankStructure} />
