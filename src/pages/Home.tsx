@@ -1,12 +1,117 @@
+import { useEffect, useState } from 'react';
 import { Link } from "wouter";
-import { Shield } from "lucide-react";
+import { Pencil, Shield } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { useToast } from '@/hooks/use-toast';
 import { usePresenceHeartbeat, useSiteStats } from "@/lib/site-stats";
+import {
+  SITE_SECTION_LABELS,
+  SITE_SECTIONS,
+  loadSiteContent,
+  saveSiteSection,
+  type SiteContent,
+  type SiteSection,
+} from '@/lib/site-content';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+
+function Paragraphs({ text }: { text: string }) {
+  const paragraphs = text.split(/\n{2,}/).filter((part) => part.trim().length > 0);
+  if (paragraphs.length === 0) return null;
+  return (
+    <>
+      {paragraphs.map((part, i) => (
+        <p key={i} className={`text-base leading-8 text-foreground md:text-lg ${i < paragraphs.length - 1 ? 'mb-4' : ''}`}>
+          {part}
+        </p>
+      ))}
+    </>
+  );
+}
+
+function SectionCard({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="group rounded-2xl border border-border border-l-4 border-l-primary bg-white p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:p-10">
+      <h2 className="mb-5 inline-block rounded-md bg-primary px-4 py-2 text-xl font-serif font-bold text-secondary md:text-2xl">{title}</h2>
+      {children}
+    </div>
+  );
+}
+
+function ContentSection({
+  section,
+  content,
+  canEdit,
+  onEdit,
+}: {
+  section: SiteSection;
+  content: string;
+  canEdit: boolean;
+  onEdit: (section: SiteSection) => void;
+}) {
+  return (
+    <SectionCard title={SITE_SECTION_LABELS[section]}>
+      <Paragraphs text={content} />
+      {canEdit && (
+        <button
+          type="button"
+          onClick={() => onEdit(section)}
+          className="mt-4 inline-flex items-center gap-2 rounded-md border-2 border-primary px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary/5"
+        >
+          <Pencil className="h-3.5 w-3.5" /> Edit text
+        </button>
+      )}
+    </SectionCard>
+  );
+}
 
 export default function Home() {
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
   usePresenceHeartbeat(user?.id);
   const { stats, error: statsError } = useSiteStats();
+  const { toast } = useToast();
+  const [content, setContent] = useState<SiteContent | null>(null);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [editing, setEditing] = useState<SiteSection | null>(null);
+  const [draft, setDraft] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  const isHeadAdmin = profile?.is_head_admin ?? false;
+
+  useEffect(() => {
+    loadSiteContent()
+      .then(setContent)
+      .catch(() => setLoadFailed(true));
+  }, []);
+
+  function openEditor(section: SiteSection) {
+    if (!content) return;
+    setDraft(content[section]);
+    setEditing(section);
+  }
+
+  async function handleSave() {
+    if (!editing) return;
+    setSaving(true);
+    try {
+      await saveSiteSection(editing, draft);
+      setContent((current) => (current ? { ...current, [editing]: draft } : current));
+      setEditing(null);
+      toast({ title: 'Decree Updated', description: 'The front-page text has been saved.' });
+    } catch {
+      toast({ title: 'Save failed', description: 'The text could not be saved. Please try again.', variant: 'destructive' });
+    } finally {
+      setSaving(false);
+    }
+  }
 
   return (
     <div className="flex min-h-[calc(100vh-4.5rem)] flex-col">
@@ -61,45 +166,55 @@ export default function Home() {
       {/* Content */}
       <section className="flex-grow bg-gradient-to-b from-[#f7f4ec] to-white px-4 py-16 md:py-24">
         <div className="mx-auto max-w-5xl space-y-8 md:space-y-10">
-          
-          <div className="group rounded-2xl border border-border border-l-4 border-l-primary bg-white p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:p-10">
-            <h2 className="mb-5 inline-block rounded-md bg-primary px-4 py-2 text-xl font-serif font-bold text-secondary md:text-2xl">Who are we?</h2>
-            <p className="text-base leading-8 text-foreground md:text-lg">
-              We are an internet clan/organization whose purpose is to govern and keep the internet in check. We are especially against furries and woke content directed toward minors.
-            </p>
-          </div>
-
-          <div className="group rounded-2xl border border-border border-l-4 border-l-primary bg-white p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:p-10">
-            <h2 className="mb-5 inline-block rounded-md bg-primary px-4 py-2 text-xl font-serif font-bold text-secondary md:text-2xl">How do i join?</h2>
-            <p className="mb-4 text-base leading-8 text-foreground md:text-lg">
-              To join and climb the ranks in TGII, you simply just need to join the main hub on the website and then search for a group within your game/platform that has the official TGII seal in its title or anywhere inside the group.
-            </p>
-            <p className="mb-6 text-base leading-8 text-foreground md:text-lg">
-              Once you joined, its required to check the site daily for <Link href="/announcements" className="text-primary font-bold hover:underline hover:text-secondary transition-colors">announcements</Link>. You do not need discord or any social media to join, all you need is the game.
-            </p>
-            <div className="inline-flex rounded-lg border-2 border-secondary bg-primary px-6 py-3 text-xl font-serif font-bold text-secondary shadow-sm">
-              Seal: [TGII]
+          {loadFailed ? (
+            <div className="rounded-2xl border border-border bg-white p-10 text-center text-muted-foreground shadow-md">
+              The front-page text could not be loaded right now.
             </div>
-          </div>
+          ) : content === null ? (
+            <div className="flex justify-center py-16">
+              <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+            </div>
+          ) : (
+            <>
+              <ContentSection section="who_are_we" content={content.who_are_we} canEdit={isHeadAdmin} onEdit={openEditor} />
 
-          <div className="group rounded-2xl border border-border border-l-4 border-l-primary bg-white p-7 shadow-md transition-all duration-300 hover:-translate-y-1 hover:shadow-lg md:p-10">
-            <h2 className="mb-5 inline-block rounded-md bg-primary px-4 py-2 text-xl font-serif font-bold text-secondary md:text-2xl">What if there isnt a group?</h2>
-            <p className="mb-4 text-base leading-8 text-foreground md:text-lg">
-              If there isnt any kind of organized group in your game, you will need to create your own. If you make a group, you will automatically be appointed <strong className="text-primary">Group Director</strong>.
-            </p>
-            <p className="mb-4 text-base leading-8 text-foreground md:text-lg">
-              For your group to be officially recognized, You need to insert the seal: <strong className="text-primary">[TGII]</strong>. Any member of any rank can make a new group. Every official group must follow TGIIs beliefs and in group <Link href="/rank-structure" className="text-primary font-bold hover:underline hover:text-secondary transition-colors">rank structure</Link>.
-            </p>
-            <p className="text-base leading-8 text-foreground md:text-lg">
-              Groups can make special units like special forces or other non standard units.
-            </p>
-          </div>
-          
-          <div className="py-8 text-center md:py-12">
-            <p className="mx-auto max-w-2xl text-lg font-serif italic leading-8 text-muted-foreground md:text-xl">
-              "so ye gl to ur journey and uh have fun ig trolling furries or smth"
-            </p>
-          </div>
+              <SectionCard title="How do i join?">
+                <Paragraphs text={content.how_do_i_join} />
+                <div className="mb-6" />
+                <div className="inline-flex rounded-lg border-2 border-secondary bg-primary px-6 py-3 text-xl font-serif font-bold text-secondary shadow-sm">
+                  Seal: [TGII]
+                </div>
+                {isHeadAdmin && (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => openEditor('how_do_i_join')}
+                      className="mt-4 inline-flex items-center gap-2 rounded-md border-2 border-primary px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary/5"
+                    >
+                      <Pencil className="h-3.5 w-3.5" /> Edit text
+                    </button>
+                  </div>
+                )}
+              </SectionCard>
+
+              <ContentSection section="what_if_no_group" content={content.what_if_no_group} canEdit={isHeadAdmin} onEdit={openEditor} />
+
+              <div className="py-8 text-center md:py-12">
+                <p className="mx-auto max-w-2xl text-lg font-serif italic leading-8 text-muted-foreground md:text-xl">
+                  {content.closing_quote}
+                </p>
+                {isHeadAdmin && (
+                  <button
+                    type="button"
+                    onClick={() => openEditor('closing_quote')}
+                    className="mt-4 inline-flex items-center gap-2 rounded-md border-2 border-primary px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-primary transition-colors hover:bg-primary/5"
+                  >
+                    <Pencil className="h-3.5 w-3.5" /> Edit text
+                  </button>
+                )}
+              </div>
+            </>
+          )}
         </div>
       </section>
 
@@ -108,7 +223,7 @@ export default function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.2)_0,transparent_70%)]"></div>
         <div className="relative z-10 mx-auto max-w-5xl text-center">
           <h3 className="mb-10 inline-block border-b-2 border-secondary/50 pb-4 text-3xl font-serif font-bold uppercase tracking-[0.16em] text-secondary md:text-4xl">Imperial Leadership</h3>
-          
+
           <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-2">
             <div className="rounded-2xl border border-secondary/30 bg-black/25 p-8 shadow-xl backdrop-blur-sm transition-transform duration-300 hover:-translate-y-1">
               <div className="mx-auto mb-6 h-48 w-48 rounded-sm border-2 border-secondary shadow-lg bg-gradient-to-br from-primary to-[#3a0000] flex items-center justify-center">
@@ -143,6 +258,43 @@ export default function Home() {
           </div>
         </div>
       </footer>
+
+      <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent className="max-w-lg border-2 border-primary">
+          <DialogHeader>
+            <DialogTitle className="font-serif uppercase tracking-widest text-primary">
+              Edit {editing ? SITE_SECTION_LABELS[editing] : ''}
+            </DialogTitle>
+            <DialogDescription>
+              Leave a blank line between paragraphs. Changes appear on the front page immediately for everyone.
+            </DialogDescription>
+          </DialogHeader>
+          <Textarea
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            className="min-h-[180px] border-primary/30 focus-visible:ring-primary"
+          />
+          <DialogFooter>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={saving}
+              onClick={() => setEditing(null)}
+              className="border-2 border-primary font-bold uppercase tracking-wider text-primary hover:bg-primary/5"
+            >
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              disabled={saving || draft.trim().length === 0}
+              onClick={handleSave}
+              className="border-2 border-primary bg-primary font-bold uppercase tracking-wider text-secondary hover:bg-primary/90"
+            >
+              {saving ? 'Saving...' : 'Save'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
