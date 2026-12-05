@@ -133,7 +133,7 @@ export default function Home() {
           <div className="mx-auto mb-10 flex max-w-5xl flex-wrap items-end justify-center gap-5 md:gap-8">
             <div className="order-1 flex w-32 flex-col items-center gap-3 md:w-40">
               <img
-                src="/Times_New_Roman_MT_3.png"
+                src="/Copy_of_Copy_of_Untitled_Design.png"
                 alt="Department of Imperial Operations seal"
                 className="h-32 w-32 object-contain drop-shadow-md transition-transform duration-300 hover:scale-105 md:h-40 md:w-40"
               />
@@ -149,7 +149,7 @@ export default function Home() {
             </div>
             <div className="order-3 flex w-40 flex-col items-center gap-3 md:w-52">
               <img
-                src="/Copy_of_Copy_of_Untitled_Design.png"
+                src="/Times_New_Roman_MT_3.png"
                 alt="Department of the High Command seal"
                 className="h-40 w-40 object-contain drop-shadow-xl transition-transform duration-300 hover:scale-105 md:h-52 md:w-52"
               />
