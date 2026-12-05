@@ -129,6 +129,42 @@ export default function Home() {
           <h1 className="mx-auto mb-8 max-w-4xl text-4xl font-serif font-bold leading-[1.08] tracking-tight text-primary md:text-6xl">
             Welcome to the official site for The Great Imperium of the Internet
           </h1>
+
+          <div className="mx-auto mb-10 flex max-w-5xl flex-wrap items-end justify-center gap-5 md:gap-8">
+            <div className="order-1 flex w-32 flex-col items-center gap-3 md:w-40">
+              <img
+                src="/Times_New_Roman_MT_3.png"
+                alt="Department of Imperial Operations seal"
+                className="h-32 w-32 object-contain drop-shadow-md transition-transform duration-300 hover:scale-105 md:h-40 md:w-40"
+              />
+              <p className="text-xs font-bold uppercase leading-5 tracking-wider text-primary md:text-sm">Department of Imperial Operations</p>
+            </div>
+            <div className="order-2 flex w-32 flex-col items-center gap-3 md:w-40">
+              <img
+                src="/Copy_of_Copy_of_Untitled_Design_2.png"
+                alt="Department of Intelligence seal"
+                className="h-32 w-32 object-contain drop-shadow-md transition-transform duration-300 hover:scale-105 md:h-40 md:w-40"
+              />
+              <p className="text-xs font-bold uppercase leading-5 tracking-wider text-primary md:text-sm">Department of Intelligence</p>
+            </div>
+            <div className="order-3 flex w-40 flex-col items-center gap-3 md:w-52">
+              <img
+                src="/Copy_of_Copy_of_Untitled_Design.png"
+                alt="Department of the High Command seal"
+                className="h-40 w-40 object-contain drop-shadow-xl transition-transform duration-300 hover:scale-105 md:h-52 md:w-52"
+              />
+              <p className="text-xs font-bold uppercase leading-5 tracking-wider text-[#b8860b] md:text-sm">Department of the High Command</p>
+            </div>
+            <div className="order-4 flex w-32 flex-col items-center gap-3 md:w-40">
+              <img
+                src="/Copy_of_Untitled_Design_2.png"
+                alt="Department of Integrity seal"
+                className="h-32 w-32 object-contain drop-shadow-md transition-transform duration-300 hover:scale-105 md:h-40 md:w-40"
+              />
+              <p className="text-xs font-bold uppercase leading-5 tracking-wider text-primary md:text-sm">Department of Integrity</p>
+            </div>
+          </div>
+
           <Link
             href="/hub"
             className="inline-flex items-center rounded-lg border-2 border-secondary bg-primary px-9 py-4 text-lg font-serif font-bold uppercase tracking-[0.18em] text-secondary shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-secondary hover:text-primary hover:shadow-xl md:px-11 md:py-5 md:text-xl"
