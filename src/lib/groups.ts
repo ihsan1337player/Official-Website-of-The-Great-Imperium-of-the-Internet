@@ -16,6 +16,7 @@ export type GroupRank = {
   name: string;
   position: number;
   can_post_announcements: boolean;
+  can_post_events: boolean;
   can_manage_ranks: boolean;
   can_manage_members: boolean;
   can_chat: boolean;
@@ -38,6 +39,17 @@ export type GroupAnnouncement = {
   created_at: string;
 };
 
+export type GroupEvent = {
+  id: string;
+  group_id: string;
+  author_id: string | null;
+  author_username: string;
+  title: string;
+  description: string;
+  event_at: string;
+  created_at: string;
+};
+
 export type GroupMessage = {
   id: string;
   group_id: string;
@@ -51,6 +63,7 @@ export type GroupPermissions = {
   isMember: boolean;
   canChat: boolean;
   canPostAnnouncements: boolean;
+  canPostEvents: boolean;
   canManageMembers: boolean;
   canManageRanks: boolean;
 };
@@ -100,6 +113,16 @@ export async function loadGroupAnnouncements(groupId: string): Promise<GroupAnno
     .order('created_at', { ascending: false });
   if (error) throw error;
   return (data as GroupAnnouncement[]) ?? [];
+}
+
+export async function loadGroupEvents(groupId: string): Promise<GroupEvent[]> {
+  const { data, error } = await supabase
+    .from('group_events')
+    .select('*')
+    .eq('group_id', groupId)
+    .order('event_at', { ascending: true });
+  if (error) throw error;
+  return (data as GroupEvent[]) ?? [];
 }
 
 export async function loadGroupMessages(groupId: string): Promise<GroupMessage[]> {
@@ -157,6 +180,7 @@ export function permissionsFor(groupId: string, userId: string | undefined, owne
     isMember,
     canChat: permitted(myRank?.can_chat),
     canPostAnnouncements: permitted(myRank?.can_post_announcements),
+    canPostEvents: permitted(myRank?.can_post_events),
     canManageMembers: permitted(myRank?.can_manage_members),
     canManageRanks: permitted(myRank?.can_manage_ranks),
   };
@@ -195,7 +219,7 @@ export async function createRank(groupId: string, rank: Omit<GroupRank, 'id' | '
   if (error) throw error;
 }
 
-export async function updateRank(rankId: string, changes: Partial<Pick<GroupRank, 'name' | 'position' | 'can_post_announcements' | 'can_manage_ranks' | 'can_manage_members' | 'can_chat'>>): Promise<void> {
+export async function updateRank(rankId: string, changes: Partial<Pick<GroupRank, 'name' | 'position' | 'can_post_announcements' | 'can_post_events' | 'can_manage_ranks' | 'can_manage_members' | 'can_chat'>>): Promise<void> {
   const { error } = await supabase.from('group_ranks').update(changes).eq('id', rankId);
   if (error) throw error;
 }
@@ -212,6 +236,22 @@ export async function postGroupAnnouncement(groupId: string, authorUsername: str
     title,
     content,
   });
+  if (error) throw error;
+}
+
+export async function postGroupEvent(groupId: string, authorUsername: string, title: string, description: string, eventAt: string): Promise<void> {
+  const { error } = await supabase.from('group_events').insert({
+    group_id: groupId,
+    author_username: authorUsername,
+    title,
+    description,
+    event_at: eventAt,
+  });
+  if (error) throw error;
+}
+
+export async function deleteGroupEvent(id: string): Promise<void> {
+  const { error } = await supabase.from('group_events').delete().eq('id', id);
   if (error) throw error;
 }
 

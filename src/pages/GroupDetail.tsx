@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useRoute } from 'wouter';
-import { Users, Shield, MessageCircle, Megaphone, Crown, Plus, Trash2 } from 'lucide-react';
+import { Users, Shield, MessageCircle, Megaphone, CalendarDays, Crown, Plus, Trash2 } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
@@ -11,18 +11,22 @@ import {
   joinGroup,
   leaveGroup,
   loadGroup,
+  deleteGroupEvent,
   loadGroupAnnouncements,
+  loadGroupEvents,
   loadGroupMembers,
   loadGroupMessages,
   loadGroupRanks,
   loadMembersById,
   permissionsFor,
   postGroupAnnouncement,
+  postGroupEvent,
   removeMember,
   sendGroupMessage,
   setMemberRank,
   type Group,
   type GroupAnnouncement,
+  type GroupEvent,
   type GroupMember,
   type GroupMessage,
   type GroupPermissions,
@@ -67,23 +71,29 @@ export default function GroupDetail() {
   const [ranks, setRanks] = useState<GroupRank[]>([]);
   const [members, setMembers] = useState<GroupMember[]>([]);
   const [announcements, setAnnouncements] = useState<GroupAnnouncement[]>([]);
+  const [events, setEvents] = useState<GroupEvent[]>([]);
   const [messages, setMessages] = useState<GroupMessage[]>([]);
   const [memberNames, setMemberNames] = useState<Map<string, { username: string; avatar_url: string | null }>>(new Map());
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
 
-  const [tab, setTab] = useState<'about' | 'announcements' | 'chat'>('about');
+  const [tab, setTab] = useState<'about' | 'announcements' | 'events' | 'chat'>('about');
 
   const [announcementTitle, setAnnouncementTitle] = useState('');
   const [announcementBody, setAnnouncementBody] = useState('');
   const [posting, setPosting] = useState(false);
+
+  const [eventTitle, setEventTitle] = useState('');
+  const [eventBody, setEventBody] = useState('');
+  const [eventAt, setEventAt] = useState('');
+  const [postingEvent, setPostingEvent] = useState(false);
 
   const [draft, setDraft] = useState('');
   const [sending, setSending] = useState(false);
 
   const [rankDialogOpen, setRankDialogOpen] = useState(false);
   const [newRankName, setNewRankName] = useState('');
-  const [newRankPerms, setNewRankPerms] = useState({ can_chat: true, can_post_announcements: false, can_manage_members: false, can_manage_ranks: false });
+  const [newRankPerms, setNewRankPerms] = useState({ can_chat: true, can_post_announcements: false, can_post_events: false, can_manage_members: false, can_manage_ranks: false });
   const [rankBusy, setRankBusy] = useState(false);
 
   const myMembership = useMemo(
@@ -109,6 +119,7 @@ export default function GroupDetail() {
       setRanks(rankData);
       setMembers(memberData);
       setAnnouncements(await loadGroupAnnouncements(groupId));
+      setEvents(await loadGroupEvents(groupId));
       setMessages(await loadGroupMessages(groupId));
       const names = await loadMembersById([...new Set(memberData.map((m) => m.user_id))]);
       setMemberNames(names);
@@ -188,6 +199,32 @@ export default function GroupDetail() {
       setAnnouncements((current) => current.filter((announcement) => announcement.id !== id));
     } catch {
       toast({ title: 'Delete failed', description: 'Please try again.', variant: 'destructive' });
+    }
+  }
+
+  async function handleDeleteEvent(id: string) {
+    try {
+      await deleteGroupEvent(id);
+      setEvents((current) => current.filter((event) => event.id !== id));
+    } catch {
+      toast({ title: 'Delete failed', description: 'Please try again.', variant: 'destructive' });
+    }
+  }
+
+  async function handlePostEvent() {
+    if (!groupId || !profile || !eventAt) return;
+    setPostingEvent(true);
+    try {
+      await postGroupEvent(groupId, profile.username, eventTitle.trim(), eventBody.trim(), new Date(eventAt).toISOString());
+      setEventTitle('');
+      setEventBody('');
+      setEventAt('');
+      setEvents(await loadGroupEvents(groupId));
+      toast({ title: 'Event Posted', description: 'The group event has been posted.' });
+    } catch {
+      toast({ title: 'Not posted', description: 'You may not have permission to post events here.', variant: 'destructive' });
+    } finally {
+      setPostingEvent(false);
     }
   }
 
@@ -276,6 +313,7 @@ export default function GroupDetail() {
   const canManageRanks = perms?.canManageRanks ?? false;
   const canManageMembers = perms?.canManageMembers ?? false;
   const canPost = perms?.canPostAnnouncements ?? false;
+  const canPostEvents = perms?.canPostEvents ?? false;
   const canChat = perms?.canChat ?? false;
 
   return (
@@ -321,7 +359,7 @@ export default function GroupDetail() {
 
         {/* Tabs */}
         <div className="mb-6 flex gap-2 border-b-2 border-primary/20">
-          {([['about', 'Members & Ranks', Users], ['announcements', 'Announcements', Megaphone], ['chat', 'Chat', MessageCircle]] as const).map(
+          {([['about', 'Members & Ranks', Users], ['announcements', 'Announcements', Megaphone], ['events', 'Events', CalendarDays], ['chat', 'Chat', MessageCircle]] as const).map(
             ([key, label, Icon]) => (
               <button
                 key={key}
@@ -358,7 +396,7 @@ export default function GroupDetail() {
                         {rank.name}
                       </p>
                       <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
-                        {[rank.can_chat && 'Chat', rank.can_post_announcements && 'Announcements', rank.can_manage_members && 'Manage members', rank.can_manage_ranks && 'Manage ranks']
+                        {[rank.can_chat && 'Chat', rank.can_post_announcements && 'Announcements', rank.can_post_events && 'Events', rank.can_manage_members && 'Manage members', rank.can_manage_ranks && 'Manage ranks']
                           .filter(Boolean)
                           .join(' · ') || 'No permissions'}
                       </p>
@@ -469,6 +507,67 @@ export default function GroupDetail() {
           </div>
         )}
 
+        {tab === 'events' && (
+          <div className="space-y-6">
+            {canPostEvents ? (
+              <div className="border-2 border-primary bg-white p-6 shadow-md">
+                <h3 className="mb-3 text-xs font-bold uppercase tracking-widest text-primary">Post Event</h3>
+                <div className="space-y-3">
+                  <Input value={eventTitle} onChange={(event) => setEventTitle(event.target.value)} maxLength={100} placeholder="Event title" className="border-primary/30 focus-visible:ring-primary" />
+                  <Textarea value={eventBody} onChange={(event) => setEventBody(event.target.value)} placeholder="Describe the event..." className="min-h-[100px] border-primary/30 focus-visible:ring-primary" />
+                  <div>
+                    <label htmlFor="event-at" className="mb-1 block text-[10px] font-bold uppercase tracking-wider text-muted-foreground">When</label>
+                    <Input id="event-at" type="datetime-local" value={eventAt} onChange={(event) => setEventAt(event.target.value)} className="border-primary/30 focus-visible:ring-primary" />
+                  </div>
+                  <Button
+                    type="button"
+                    disabled={postingEvent || !eventTitle.trim() || !eventBody.trim() || !eventAt}
+                    onClick={handlePostEvent}
+                    className="bg-primary font-bold uppercase tracking-widest text-secondary hover:bg-primary/90"
+                  >
+                    {postingEvent ? 'Posting...' : 'Post Event'}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              user && myMembership && (
+                <div className="border-2 border-dashed border-primary/30 bg-white p-4 text-center text-xs text-muted-foreground shadow-sm">
+                  Your rank does not have permission to post events in this group.
+                </div>
+              )
+            )}
+            {events.length === 0 ? (
+              <div className="border-2 border-dashed border-primary/30 bg-white p-12 text-center text-muted-foreground shadow-sm">
+                No events have been posted in this group yet.
+              </div>
+            ) : (
+              events.map((groupEvent) => {
+                const eventDate = new Date(groupEvent.event_at);
+                const isPast = eventDate.getTime() < Date.now();
+                return (
+                  <div key={groupEvent.id} className="border-l-8 border-secondary bg-white p-6 shadow-md">
+                    <div className="mb-2 flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="font-serif text-xl font-bold text-primary">{groupEvent.title}</h3>
+                        <p className="mt-1 font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                          {isPast ? 'Held' : 'Scheduled'} · {eventDate.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                        </p>
+                      </div>
+                      {(groupEvent.author_id === user?.id || perms?.isOwner) && (
+                        <button type="button" onClick={() => handleDeleteEvent(groupEvent.id)} className="p-1 text-muted-foreground hover:text-red-600" title="Delete event">
+                          <Trash2 className="h-4 w-4" />
+                        </button>
+                      )}
+                    </div>
+                    <p className="whitespace-pre-wrap text-sm leading-6 text-foreground">{groupEvent.description}</p>
+                    <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">Posted by {groupEvent.author_username}</p>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        )}
+
         {tab === 'chat' && (
           <div className="flex h-[60vh] min-h-[28rem] flex-col overflow-hidden border-2 border-primary bg-white shadow-md">
             <div className="flex-1 space-y-3 overflow-y-auto p-4">
@@ -536,6 +635,7 @@ export default function GroupDetail() {
             {([
               ['can_chat', 'Can chat'],
               ['can_post_announcements', 'Can post announcements'],
+              ['can_post_events', 'Can post events'],
               ['can_manage_members', 'Can manage members'],
               ['can_manage_ranks', 'Can manage ranks'],
             ] as const).map(([key, label]) => (
